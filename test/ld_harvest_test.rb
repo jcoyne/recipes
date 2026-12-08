@@ -29,6 +29,15 @@ class LdHarvestTest < Minitest::Test
     assert_equal ['Heat oven to 350.', 'Bake.'], attrs[:preparation_steps]
   end
 
+  def test_tidies_doubled_parentheses_in_ingredient_notes
+    ingredients = ['5 strips of bacon ( (thick cut works best))', '2 cups chicken broth ((beef works too))',
+                   '4 large red potatoes (diced (leave skins on))', '1 medium onion (chopped)']
+    attrs = LdHarvest.parse(page(recipe('recipeIngredient' => ingredients)), URL)
+
+    assert_equal ['5 strips of bacon (thick cut works best)', '2 cups chicken broth (beef works too)',
+                  '4 large red potatoes (diced, leave skins on)', '1 medium onion (chopped)'], attrs[:ingredients]
+  end
+
   def test_finds_a_recipe_inside_a_graph_or_list
     assert_equal 'Kalpudding', LdHarvest.parse(page({ '@graph' => [{ '@type' => 'WebSite' }, recipe] }), URL)[:title]
     assert_equal 'Kalpudding', LdHarvest.parse(page([{ '@type' => 'WebSite' }, recipe]), URL)[:title]

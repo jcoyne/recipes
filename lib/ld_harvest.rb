@@ -11,7 +11,7 @@ class LdHarvest < Harvest
       link: uri_str,
       thumbnail: image_url(recipe['image']),
       servings: servings(recipe['recipeYield']),
-      ingredients: Array(recipe['recipeIngredient']).map { |ingredient| text(ingredient) }.reject(&:empty?),
+      ingredients: Array(recipe['recipeIngredient']).map { |ingredient| ingredient(ingredient) }.reject(&:empty?),
       preparation_steps: steps(recipe['recipeInstructions']),
       category: category(recipe),
       vegetarian: vegetarian?(recipe)
@@ -96,6 +96,13 @@ class LdHarvest < Harvest
   # recipeYield may be "4 servings" or a list like ["4", "4 servings"]; keep the most descriptive.
   def self.servings(recipe_yield)
     Array(recipe_yield).map { |value| text(value) }.max_by(&:length)
+  end
+
+  # WP Recipe Maker wraps each ingredient's note in parentheses, so a note the author already
+  # parenthesized comes out doubled: "bacon ( (thick cut))", "potatoes (diced (skins on))".
+  # Drop the extra pair, and turn a parenthetical nested in a note into a comma clause.
+  def self.ingredient(value)
+    text(value).gsub(/\(\s*\(([^()]*)\)\s*\)/, '(\\1)').gsub(/\(([^()]*?)\s*\(([^()]*)\)\)/, '(\\1, \\2)')
   end
 
   # recipeInstructions may be text, HowToSteps, or HowToSections of HowToSteps.
