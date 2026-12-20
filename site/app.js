@@ -302,6 +302,12 @@ function groceryButton(recipe) {
   return button;
 }
 
+// The recipe's [label, time] pairs that are present. Bon Appétit's "Active Time" is imported as cook_time.
+function timesOf(recipe) {
+  return [["Prep", recipe.prep_time], ["Cook", recipe.cook_time], ["Total", recipe.total_time]]
+    .filter(([, time]) => time);
+}
+
 function recipeView(recipe) {
   document.title = `${recipe.title} · Recipes`;
   const heading = recipe.link
@@ -316,6 +322,10 @@ function recipeView(recipe) {
           recipe.servings,
           recipe.servings && recipe.vegetarian ? " · " : null,
           recipe.vegetarian ? h("span", { class: "vegetarian" }, leafIcon(), " Vegetarian") : null)
+        : null,
+      timesOf(recipe).length > 0
+        ? h("dl", { class: "times" },
+          timesOf(recipe).map(([label, time]) => h("div", {}, h("dt", {}, label), h("dd", {}, time))))
         : null,
       keywordsOf(recipe).length > 0
         ? h("ul", { class: "keyword-list recipe-keywords", "aria-label": "Keywords" },

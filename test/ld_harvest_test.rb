@@ -116,6 +116,20 @@ class LdHarvestTest < Minitest::Test
     refute LdHarvest.parse(page(recipe), URL)[:vegetarian]
   end
 
+  def test_spells_out_iso_durations
+    attrs = LdHarvest.parse(page(recipe('prepTime' => 'PT10M', 'cookTime' => 'PT90M', 'totalTime' => 'P4DT5H30M')), URL)
+    assert_equal '10 minutes', attrs[:prep_time]
+    assert_equal '1 hour 30 minutes', attrs[:cook_time]
+    assert_equal '4 days 5 hours 30 minutes', attrs[:total_time]
+  end
+
+  def test_keeps_display_text_times_and_drops_zero_or_missing_ones
+    attrs = LdHarvest.parse(page(recipe('prepTime' => 'PT0M', 'totalTime' => '1½ hours')), URL)
+    assert_nil attrs[:prep_time]
+    assert_nil attrs[:cook_time]
+    assert_equal '1½ hours', attrs[:total_time]
+  end
+
   def test_trims_non_breaking_spaces
     attrs = LdHarvest.parse(page(recipe('name' => "Beans and Greens ", 'recipeIngredient' => ["1  cup flour"])), URL)
     assert_equal 'Beans and Greens', attrs[:title]

@@ -15,8 +15,9 @@ class Recipe
 
   # category is one of CATEGORIES, the list page's sections in display order (nil until set);
   # vegetarian is true or false; keywords are hand-picked labels to browse by (e.g. "Thanksgiving").
-  ATTRIBUTES = %w[id title link thumbnail image servings ingredients preparation_steps category vegetarian
-                  keywords created_at].freeze
+  # prep_time, cook_time and total_time are display text ("1 hour 30 minutes", "1½ hours"), or nil.
+  ATTRIBUTES = %w[id title link thumbnail image servings prep_time cook_time total_time ingredients
+                  preparation_steps category vegetarian keywords created_at].freeze
   CATEGORIES = ['Breakfast', 'Mains', 'Soups & Stews', 'Salads', 'Sides', 'Desserts'].freeze
   EXTENSION = '.b64'.freeze
   INDEX = 'index.json'.freeze

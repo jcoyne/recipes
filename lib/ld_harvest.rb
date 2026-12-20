@@ -11,6 +11,9 @@ class LdHarvest < Harvest
       link: uri_str,
       thumbnail: image_url(recipe['image']),
       servings: servings(recipe['recipeYield']),
+      prep_time: duration(recipe['prepTime']),
+      cook_time: duration(recipe['cookTime']),
+      total_time: duration(recipe['totalTime']),
       ingredients: Array(recipe['recipeIngredient']).map { |ingredient| ingredient(ingredient) }.reject(&:empty?),
       preparation_steps: steps(recipe['recipeInstructions']),
       category: category(recipe),
@@ -96,6 +99,20 @@ class LdHarvest < Harvest
   # recipeYield may be "4 servings" or a list like ["4", "4 servings"]; keep the most descriptive.
   def self.servings(recipe_yield)
     Array(recipe_yield).map { |value| text(value) }.max_by(&:length)
+  end
+
+  ISO_DURATION = /\AP(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:[\d.]+S)?)?\z/
+
+  # Times should be ISO 8601 durations ("PT1H30M", "PT90M", "P4DT5H30M"); spell those out as days,
+  # hours and minutes. Bon Appétit gives display text instead ("1½ hours"), which is kept as is.
+  # Bon Appétit also puts its "Active Time" in cookTime. A zero or missing time is nil.
+  def self.duration(value)
+    value = text(value)
+    match = ISO_DURATION.match(value) or return value.empty? ? nil : value
+
+    minutes = (match[1].to_i * 24 * 60) + (match[2].to_i * 60) + match[3].to_i
+    parts = [[minutes / (24 * 60), 'day'], [minutes / 60 % 24, 'hour'], [minutes % 60, 'minute']]
+    parts.select { |n, _unit| n.positive? }.map { |n, unit| "#{n} #{unit}#{'s' unless n == 1}" }.join(' ').then { |s| s.empty? ? nil : s }
   end
 
   # WP Recipe Maker wraps each ingredient's note in parentheses, so a note the author already
